@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧉 Mate Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --v: #2d5016;
+    --vm: #4a7c2f;
+    --vc: #7ab648;
+    --cr: #f5edd8;
+    --co: #e8d9b8;
+    --mr: #3d2b1a;
+    --mm: #5c3d22;
+    --rj: #c0392b;
+    --rc: #e74c3c;
+    --am: #f39c12;
+    --az: #2980b9;
+    --azc: #3498db;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--mr);
+    background-image:
+      radial-gradient(ellipse at 15% 15%, rgba(74,124,47,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 85%, rgba(122,182,72,0.12) 0%, transparent 55%),
+      url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Ccircle cx='40' cy='40' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    min-height: 100vh;
+    font-family: 'Syne', sans-serif;
+    color: var(--cr);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── PANTALLAS ── */
+  .screen { display: none; width: 100%; min-height: 100vh; flex-direction: column; align-items: center; }
+  .screen.active { display: flex; }
+
+  /* ── LOGIN ── */
+  #loginScreen {
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .login-box {
+    width: 100%;
+    max-width: 400px;
+    background: linear-gradient(160deg, var(--mm) 0%, var(--mr) 100%);
+    border: 1.5px solid rgba(122,182,72,0.25);
+    border-radius: 24px;
+    padding: 44px 36px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+    animation: zoomIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  @keyframes zoomIn {
+    from { opacity: 0; transform: scale(0.88); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .login-icon { font-size: 3.2rem; display: block; text-align: center; margin-bottom: 6px; }
+
+  .login-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 3rem;
+    letter-spacing: 5px;
+    text-align: center;
+    color: var(--cr);
+    text-shadow: 2px 2px 0 var(--v);
+    margin-bottom: 4px;
+  }
+
+  .login-sub {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--co);
+    opacity: 0.55;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  .tab-bar {
+    display: flex;
+    background: rgba(0,0,0,0.25);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 28px;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--co);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: var(--vm);
+    color: var(--cr);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--vc);
+    margin-bottom: 6px;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(0,0,0,0.3);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    color: var(--cr);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus { border-color: var(--vc); }
+  .form-input::placeholder { color: rgba(255,255,255,0.2); }
+
+  .form-error {
+    font-size: 0.78rem;
+    color: var(--rc);
+    margin-top: 8px;
+    min-height: 18px;
+    font-weight: 600;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--vm), var(--v));
+    color: var(--cr);
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 3px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(74,124,47,0.4);
+    transition: all 0.15s;
+    margin-top: 4px;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(74,124,47,0.5); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ── APP ── */
+  #appScreen { padding: 28px 20px 60px; }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 500px;
+    margin-bottom: 28px;
+    animation: fadeDown 0.5s ease both;
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+
+  .topbar-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    letter-spacing: 4px;
+    text-shadow: 2px 2px 0 var(--v);
+  }
+
+  .user-badge {
+    background: rgba(122,182,72,0.15);
+    border: 1px solid rgba(122,182,72,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--vc);
+    letter-spacing: 1px;
+  }
+
+  .btn-logout {
+    background: rgba(192,57,43,0.15);
+    border: 1px solid rgba(192,57,43,0.3);
+    border-radius: 10px;
+    padding: 7px 14px;
+    color: var(--rc);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-logout:hover { background: rgba(192,57,43,0.28); }
+
+  .fecha-badge {
+    background: var(--v);
+    border: 2px solid var(--vc);
+    border-radius: 30px;
+    padding: 7px 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+    animation: fadeDown 0.5s 0.05s ease both;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: linear-gradient(140deg, var(--mm) 0%, rgba(61,43,26,0.8) 100%);
+    border: 1.5px solid rgba(122,182,72,0.2);
+    border-radius: 22px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 500px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+  }
+
+  .card-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    color: var(--vc);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  /* ── ACCION ── */
+  .accion-card { animation: fadeUp 0.5s 0.1s ease both; }
+
+  .accion-pregunta {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--cr);
+    margin-bottom: 20px;
+    line-height: 1.3;
+  }
+
+  .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 0; }
+
+  .btn-accion {
+    padding: 16px 10px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-accion::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.1);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .btn-accion:hover::after { opacity: 1; }
+  .btn-accion:active { transform: scale(0.96); }
+  .btn-accion .ico { font-size: 2rem; line-height: 1; }
+
+  .btn-si {
+    background: linear-gradient(135deg, var(--vm), var(--v));
+    color: var(--cr);
+    box-shadow: 0 4px 14px rgba(74,124,47,0.4);
+  }
+
+  .btn-no {
+    background: linear-gradient(135deg, var(--rc), var(--rj));
+    color: var(--cr);
+    box-shadow: 0 4px 14px rgba(192,57,43,0.4);
+  }
+
+  .ya-registrado {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 18px;
+    background: rgba(122,182,72,0.08);
+    border: 1px solid rgba(122,182,72,0.25);
+    border-radius: 14px;
+    text-align: center;
+  }
+
+  .ya-registrado .ci { font-size: 1.8rem; }
+  .ya-registrado p { font-size: 0.85rem; color: var(--co); opacity: 0.7; }
+  .ya-registrado strong { color: var(--vc); font-size: 1rem; }
+
+  /* ── PUNTAJE ── */
+  .puntaje-card { animation: fadeUp 0.5s 0.15s ease both; }
+
+  .puntaje-pregunta {
+    font-size: 0.95rem;
+    color: var(--co);
+    opacity: 0.8;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .estrellas {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .star-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(243,156,18,0.3);
+    background: rgba(243,156,18,0.06);
+    color: rgba(243,156,18,0.4);
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.12s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .star-btn:hover { background: rgba(243,156,18,0.18); border-color: var(--am); color: var(--am); transform: scale(1.1); }
+  .star-btn.selected { background: var(--am); border-color: var(--am); color: white; transform: scale(1.12); box-shadow: 0 3px 10px rgba(243,156,18,0.4); }
+
+  .puntaje-display {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--co);
+    opacity: 0.6;
+    min-height: 20px;
+  }
+
+  .puntaje-hoy-info {
+    display: none;
+    text-align: center;
+    padding: 12px;
+    background: rgba(243,156,18,0.08);
+    border: 1px solid rgba(243,156,18,0.2);
+    border-radius: 12px;
+  }
+
+  .puntaje-hoy-info p { font-size: 0.85rem; color: var(--co); opacity: 0.7; }
+  .puntaje-hoy-info strong { color: var(--am); font-size: 1.1rem; }
+
+  .btn-puntaje {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #b7860b, var(--am));
+    color: white;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    margin-top: 14px;
+    transition: all 0.15s;
+    box-shadow: 0 3px 12px rgba(243,156,18,0.3);
+  }
+
+  .btn-puntaje:hover { transform: translateY(-1px); }
+  .btn-puntaje:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── CONTADORES ── */
+  .contadores {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    width: 100%;
+    max-width: 500px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.5s 0.2s ease both;
+  }
+
+  .cnt-card {
+    border-radius: 18px;
+    padding: 20px 16px;
+    text-align: center;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.3);
+  }
+
+  .cnt-si { background: linear-gradient(135deg, var(--vm), var(--v)); border: 1px solid rgba(122,182,72,0.3); }
+  .cnt-no { background: linear-gradient(135deg, var(--rc), var(--rj)); border: 1px solid rgba(231,76,60,0.3); }
+
+  .cnt-ico { font-size: 1.6rem; display: block; margin-bottom: 3px; }
+
+  .cnt-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 3.2rem;
+    line-height: 1;
+    color: white;
+    display: block;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+  }
+
+  .cnt-num.pop { animation: pop 0.3s ease; }
+
+  @keyframes pop {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+  }
+
+  .cnt-lbl { font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.75); margin-top: 3px; }
+  .cnt-pct { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+  /* ── GRAFICO ── */
+  .grafico-card { animation: fadeUp 0.5s 0.25s ease both; }
+
+  .pie-wrapper { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; justify-content: center; }
+
+  .pie-svg-container { position: relative; width: 130px; height: 130px; flex-shrink: 0; }
+  .pie-svg-container svg { transform: rotate(-90deg); }
+
+  .pie-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pie-total { font-family: 'Bebas Neue', cursive; font-size: 1.8rem; line-height: 1; color: var(--cr); }
+  .pie-lbl { font-size: 0.6rem; color: var(--co); opacity: 0.55; text-transform: uppercase; letter-spacing: 1px; }
+
+  .leyenda { display: flex; flex-direction: column; gap: 10px; }
+  .ley-item { display: flex; align-items: center; gap: 9px; }
+  .ley-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  .ley-nom { font-size: 0.82rem; font-weight: 700; color: var(--cr); }
+  .ley-val { font-size: 0.72rem; color: var(--co); opacity: 0.65; }
+
+  /* ── PUNTAJE PROMEDIO ── */
+  .prom-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .prom-label { font-size: 0.8rem; color: var(--co); opacity: 0.65; font-weight: 600; }
+
+  .prom-stars {
+    display: flex;
+    gap: 3px;
+  }
+
+  .prom-star { font-size: 0.9rem; }
+  .prom-num { font-family: 'Bebas Neue', cursive; font-size: 1.4rem; color: var(--am); margin-left: 4px; }
+
+  /* ── HISTORIAL ── */
+  .historial-card { animation: fadeUp 0.5s 0.3s ease both; }
+
+  .hist-nota {
+    font-size: 0.72rem;
+    color: var(--co);
+    opacity: 0.4;
+    text-align: right;
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  .hist-lista { display: flex; flex-direction: column; gap: 8px; }
+
+  .hist-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 11px;
+    font-size: 0.83rem;
+    transition: transform 0.12s;
+  }
+
+  .hist-item:hover { transform: translateX(3px); }
+
+  .hist-trajo { background: rgba(74,124,47,0.18); border-left: 3px solid var(--vc); }
+  .hist-no    { background: rgba(192,57,43,0.18); border-left: 3px solid var(--rc); }
+
+  .hist-fecha { color: var(--co); opacity: 0.65; font-size: 0.78rem; }
+
+  .hist-right { display: flex; align-items: center; gap: 8px; }
+  .hist-estado { font-weight: 700; font-size: 0.82rem; }
+  .hist-trajo .hist-estado { color: var(--vc); }
+  .hist-no .hist-estado    { color: var(--rc); }
+
+  .hist-puntaje {
+    font-size: 0.72rem;
+    background: rgba(243,156,18,0.15);
+    border: 1px solid rgba(243,156,18,0.25);
+    color: var(--am);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-weight: 700;
+  }
+
+  .hist-user {
+    font-size: 0.68rem;
+    background: rgba(122,182,72,0.1);
+    border: 1px solid rgba(122,182,72,0.2);
+    color: var(--vc);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-weight: 700;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 24px;
+    color: var(--co);
+    opacity: 0.35;
+    font-size: 0.88rem;
+  }
+
+  .empty-state .ei { font-size: 2.2rem; display: block; margin-bottom: 6px; }
+
+  /* ── ANIMACIONES ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    padding: 11px 22px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+    white-space: nowrap;
+    background: var(--vm);
+    color: var(--cr);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.err  { background: var(--rj); }
+  .toast.info { background: var(--az); }
+
+  /* ── LOADING ── */
+  .loading-spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255,255,255,0.25);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ──────────────────────────────── -->
+<div id="loginScreen" class="screen active">
+  <div class="login-box">
+    <span class="login-icon">🧉</span>
+    <div class="login-title">Mate Tracker</div>
+    <div class="login-sub">Registro diario de mates</div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('login')">Iniciar sesion</button>
+      <button class="tab-btn" onclick="switchTab('register')">Registrarse</button>
+    </div>
+
+    <div id="loginForm">
+      <div class="form-group">
+        <label class="form-label">Usuario</label>
+        <input class="form-input" id="loginUser" type="text" placeholder="tu_nombre" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contrasena</label>
+        <input class="form-input" id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <div class="form-error" id="loginError"></div>
+      <button class="btn-primary" id="loginBtn" onclick="doLogin()">ENTRAR</button>
+    </div>
+
+    <div id="registerForm" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Elegí un usuario</label>
+        <input class="form-input" id="regUser" type="text" placeholder="tu_nombre" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contrasena</label>
+        <input class="form-input" id="regPass" type="password" placeholder="••••••••" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Repetir contrasena</label>
+        <input class="form-input" id="regPass2" type="password" placeholder="••••••••" autocomplete="new-password">
+      </div>
+      <div class="form-error" id="regError"></div>
+      <button class="btn-primary" id="regBtn" onclick="doRegister()">CREAR CUENTA</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── APP ──────────────────────────────── -->
+<div id="appScreen" class="screen">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <span style="font-size:1.6rem">🧉</span>
+      <div class="topbar-title">Mate Tracker</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="user-badge" id="userBadge">usuario</div>
+      <button class="btn-logout" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+
+  <div class="fecha-badge" id="fechaBadge">Cargando...</div>
+
+  <!-- Registro del dia -->
+  <div class="card accion-card" id="accionCard">
+    <div class="card-title">📅 Hoy</div>
+    <p class="accion-pregunta">¿Trajiste el mate hoy?</p>
+
+    <div class="botones" id="botonesAccion">
+      <button class="btn-accion btn-si" onclick="registrar(true)">
+        <span class="ico">🧉</span>
+        <span>SI TRAJE</span>
+      </button>
+      <button class="btn-accion btn-no" onclick="registrar(false)">
+        <span class="ico">😔</span>
+        <span>NO TRAJE</span>
+      </button>
+    </div>
+
+    <div class="ya-registrado" id="yaRegistrado">
+      <span class="ci">✅</span>
+      <p>Ya registraste el dia de hoy</p>
+      <strong id="estadoHoy"></strong>
+    </div>
+  </div>
+
+  <!-- Puntaje del dia -->
+  <div class="card puntaje-card" id="puntajeCard">
+    <div class="card-title">⭐ Puntaje del mate de hoy</div>
+    <p class="puntaje-pregunta">¿Que tan bueno estuvo el mate? (1-10)</p>
+
+    <div class="estrellas" id="estrellasContainer">
+    </div>
+    <div class="puntaje-display" id="puntajeDisplay">Selecciona un puntaje</div>
+
+    <div class="puntaje-hoy-info" id="puntajeHoyInfo">
+      <p>Puntaje registrado hoy</p>
+      <strong id="puntajeHoyVal"></strong>
+    </div>
+
+    <button class="btn-puntaje" id="btnPuntaje" onclick="guardarPuntaje()" disabled>GUARDAR PUNTAJE</button>
+  </div>
+
+  <!-- Contadores -->
+  <div class="contadores">
+    <div class="cnt-card cnt-si">
+      <span class="cnt-ico">🧉</span>
+      <span class="cnt-num" id="cntSi">0</span>
+      <div class="cnt-lbl">Lo traje</div>
+      <div class="cnt-pct" id="pctSi">—</div>
+    </div>
+    <div class="cnt-card cnt-no">
+      <span class="cnt-ico">😔</span>
+      <span class="cnt-num" id="cntNo">0</span>
+      <div class="cnt-lbl">No lo traje</div>
+      <div class="cnt-pct" id="pctNo">—</div>
+    </div>
+  </div>
+
+  <!-- Grafico -->
+  <div class="card grafico-card">
+    <div class="card-title">📊 Resumen visual</div>
+    <div class="pie-wrapper">
+      <div class="pie-svg-container">
+        <svg viewBox="0 0 130 130" width="130" height="130">
+          <circle cx="65" cy="65" r="50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="20"/>
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#e74c3c" stroke-width="20"
+            id="pieNo" stroke-dasharray="0 314.2" stroke-linecap="round"
+            style="transition: stroke-dasharray 0.7s ease"/>
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#4a7c2f" stroke-width="20"
+            id="pieSi" stroke-dasharray="0 314.2" stroke-linecap="round"
+            style="transition: stroke-dasharray 0.7s ease; stroke-dashoffset: 0"/>
+        </svg>
+        <div class="pie-center">
+          <span class="pie-total" id="pieTotal">0</span>
+          <span class="pie-lbl">dias</span>
+        </div>
+      </div>
+      <div class="leyenda">
+        <div class="ley-item">
+          <div class="ley-dot" style="background:#4a7c2f"></div>
+          <div>
+            <div class="ley-nom">Con mate</div>
+            <div class="ley-val" id="leySi">0 dias</div>
+          </div>
+        </div>
+        <div class="ley-item">
+          <div class="ley-dot" style="background:#e74c3c"></div>
+          <div>
+            <div class="ley-nom">Sin mate</div>
+            <div class="ley-val" id="leyNo">0 dias</div>
+          </div>
+        </div>
+        <div class="ley-item">
+          <div class="ley-dot" style="background:#f39c12"></div>
+          <div>
+            <div class="ley-nom">Racha actual</div>
+            <div class="ley-val" id="leyRacha">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="prom-row" id="promRow" style="display:none">
+      <span class="prom-label">Prom. mate:</span>
+      <div class="prom-stars" id="promStars"></div>
+      <span class="prom-num" id="promNum"></span>
+    </div>
+  </div>
+
+  <!-- Historial -->
+  <div class="card historial-card">
+    <div class="card-title">📋 Historial</div>
+    <div class="hist-nota">Ultimos 7 dias</div>
+    <div class="hist-lista" id="histLista">
+      <div class="empty-state"><span class="ei">🧉</span>Cargando...</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const URL = 'https://buuameqrrevvbdlxjmmg.supabase.co';
+  const KEY = 'sb_publishable_-HYOz_CmjFbCp_dVRGScDA_AHWp-xPa';
+
+  let currentUser = null;
+  let puntajeSeleccionado = null;
+
+  // ── SUPABASE ──────────────────────────────────────────────
+  async function sb(path, opts = {}) {
+    const headers = {
+      'apikey': KEY,
+      'Authorization': 'Bearer ' + KEY,
+      'Content-Type': 'application/json'
+    };
+    if (opts.prefer) headers['Prefer'] = opts.prefer;
+
+    const res = await fetch(URL + '/rest/v1/' + path, {
+      method: opts.method || 'GET',
+      headers,
+      body: opts.body
+    });
+
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : null;
+    if (!res.ok) throw new Error(data?.message || data?.error || text);
+    return data;
+  }
+
+  // ── UTILS ────────────────────────────────────────────────
+  function hoyKey() {
+    const d = new Date();
+    return d.getFullYear() + '-'
+      + String(d.getMonth()+1).padStart(2,'0') + '-'
+      + String(d.getDate()).padStart(2,'0');
+  }
+
+  function fechaOffset(dias) {
+    const d = new Date();
+    d.setDate(d.getDate() - dias);
+    return d.getFullYear() + '-'
+      + String(d.getMonth()+1).padStart(2,'0') + '-'
+      + String(d.getDate()).padStart(2,'0');
+  }
+
+  function formatFecha(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    const dias  = ['Dom','Lun','Mar','Mie','Jue','Vie','Sab'];
+    const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    const f = new Date(y, m-1, d);
+    return dias[f.getDay()] + ' ' + d + ' ' + meses[m-1];
+  }
+
+  function formatFechaLarga() {
+    const d = new Date();
+    const dias  = ['Domingo','Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'];
+    const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    return dias[d.getDay()] + ' ' + d.getDate() + ' de ' + meses[d.getMonth()];
+  }
+
+  // Hash simple para password (sha256-like via subtle crypto)
+  async function hashPass(pass) {
+    const enc = new TextEncoder();
+    const buf = await crypto.subtle.digest('SHA-256', enc.encode(pass));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  // ── AUTH ─────────────────────────────────────────────────
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', (tab === 'login') === (i === 0));
+    });
+    document.getElementById('loginForm').style.display   = tab === 'login'    ? '' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? '' : 'none';
+    document.getElementById('loginError').textContent = '';
+    document.getElementById('regError').textContent   = '';
+  }
+
+  async function doLogin() {
+    const user = document.getElementById('loginUser').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPass').value;
+    const err  = document.getElementById('loginError');
+    const btn  = document.getElementById('loginBtn');
+
+    if (!user || !pass) { err.textContent = 'Completa todos los campos'; return; }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading-spinner"></span>';
+
+    try {
+      const hash = await hashPass(pass);
+      const rows = await sb('usuarios?username=eq.' + encodeURIComponent(user) + '&password=eq.' + hash + '&select=id,username');
+
+      if (!rows || rows.length === 0) {
+        err.textContent = 'Usuario o contrasena incorrectos';
+        btn.disabled = false; btn.textContent = 'ENTRAR';
+        return;
+      }
+
+      currentUser = rows[0];
+      sessionStorage.setItem('mateUser', JSON.stringify(currentUser));
+      showApp();
+    } catch(e) {
+      err.textContent = 'Error de conexion: ' + e.message;
+      btn.disabled = false; btn.textContent = 'ENTRAR';
+    }
+  }
+
+  async function doRegister() {
+    const user  = document.getElementById('regUser').value.trim().toLowerCase();
+    const pass  = document.getElementById('regPass').value;
+    const pass2 = document.getElementById('regPass2').value;
+    const err   = document.getElementById('regError');
+    const btn   = document.getElementById('regBtn');
+
+    if (!user || !pass || !pass2) { err.textContent = 'Completa todos los campos'; return; }
+    if (user.length < 3)          { err.textContent = 'El usuario debe tener al menos 3 caracteres'; return; }
+    if (pass.length < 6)          { err.textContent = 'La contrasena debe tener al menos 6 caracteres'; return; }
+    if (pass !== pass2)            { err.textContent = 'Las contrasenas no coinciden'; return; }
+    if (!/^[a-z0-9_]+$/.test(user)) { err.textContent = 'Solo letras, numeros y guion bajo'; return; }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading-spinner"></span>';
+
+    try {
+      const hash = await hashPass(pass);
+      const rows = await sb('usuarios', {
+        method: 'POST',
+        prefer: 'return=representation',
+        body: JSON.stringify({ username: user, password: hash })
+      });
+
+      currentUser = rows[0];
+      sessionStorage.setItem('mateUser', JSON.stringify(currentUser));
+      toast('Cuenta creada!', 'info');
+      showApp();
+    } catch(e) {
+      if (e.message.includes('unique') || e.message.includes('duplicate')) {
+        err.textContent = 'Ese nombre de usuario ya existe';
+      } else {
+        err.textContent = 'Error: ' + e.message;
+      }
+      btn.disabled = false; btn.textContent = 'CREAR CUENTA';
+    }
+  }
+
+  function doLogout() {
+    currentUser = null;
+    sessionStorage.removeItem('mateUser');
+    document.getElementById('appScreen').classList.remove('active');
+    document.getElementById('loginScreen').classList.add('active');
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginBtn').textContent = 'ENTRAR';
+    document.getElementById('loginBtn').disabled = false;
+  }
+
+  function showApp() {
+    document.getElementById('loginScreen').classList.remove('active');
+    document.getElementById('appScreen').classList.add('active');
+    document.getElementById('userBadge').textContent = currentUser.username;
+    buildEstrellas();
+    render();
+  }
+
+  // ── ESTRELLAS ─────────────────────────────────────────────
+  function buildEstrellas() {
+    const c = document.getElementById('estrellasContainer');
+    c.innerHTML = '';
+    for (let i = 1; i <= 10; i++) {
+      const b = document.createElement('button');
+      b.className = 'star-btn';
+      b.textContent = i;
+      b.onclick = () => selectPuntaje(i);
+      c.appendChild(b);
+    }
+  }
+
+  function selectPuntaje(n) {
+    puntajeSeleccionado = n;
+    document.querySelectorAll('.star-btn').forEach((b, i) => {
+      b.classList.toggle('selected', i+1 === n);
+    });
+    const labels = ['','Horrible','Malo','Regular tirando a malo','Regular','Normalito','Bien','Muy bien','Buenazo','Excelente','MATE DEL ANO'];
+    document.getElementById('puntajeDisplay').textContent = n + '/10 — ' + labels[n];
+    document.getElementById('btnPuntaje').disabled = false;
+  }
+
+  // ── REGISTRAR ─────────────────────────────────────────────
+  async function registrar(trajo) {
+    const hoy = hoyKey();
+    document.getElementById('botonesAccion').style.pointerEvents = 'none';
+    toast('Guardando...', '');
+
+    try {
+      // Solo un registro por dia total (sin importar usuario)
+      await sb('registros', {
+        method: 'POST',
+        prefer: 'resolution=merge-duplicates,return=minimal',
+        body: JSON.stringify({ fecha: hoy, user_id: currentUser.id, trajo, puntaje: null })
+      });
+      toast(trajo ? 'Mate registrado!' : 'Anotado, manana no te olvidés', trajo ? '' : 'err');
+      await render();
+    } catch(e) {
+      toast('Error al guardar: ' + e.message, 'err');
+      document.getElementById('botonesAccion').style.pointerEvents = '';
+    }
+  }
+
+  async function guardarPuntaje() {
+    if (!puntajeSeleccionado) return;
+    const hoy = hoyKey();
+    document.getElementById('btnPuntaje').disabled = true;
+    toast('Guardando puntaje...', '');
+
+    try {
+      await sb('registros?fecha=eq.' + hoy, {
+        method: 'PATCH',
+        prefer: 'return=minimal',
+        body: JSON.stringify({ puntaje: puntajeSeleccionado })
+      });
+      toast('Puntaje guardado!', 'info');
+      await render();
+    } catch(e) {
+      toast('Error: ' + e.message, 'err');
+      document.getElementById('btnPuntaje').disabled = false;
+    }
+  }
+
+  // ── RENDER ────────────────────────────────────────────────
+  async function render() {
+    document.getElementById('fechaBadge').textContent = formatFechaLarga();
+
+    const hoy   = hoyKey();
+    const hace7 = fechaOffset(6);
+
+    let rows = [];
+    try {
+      rows = await sb('registros?select=fecha,trajo,puntaje,usuarios(username)&order=fecha.desc&fecha=gte.' + hace7 + '&fecha=lte.' + hoy) || [];
+    } catch(e) {
+      toast('Error de conexion', 'err');
+    }
+
+    // Estadisticas sobre todos los dias
+    let todosRows = [];
+    try {
+      todosRows = await sb('registros?select=fecha,trajo,puntaje&order=fecha.desc') || [];
+    } catch(e) {}
+
+    let si = 0, no = 0;
+    todosRows.forEach(r => r.trajo ? si++ : no++);
+    const total = si + no;
+
+    document.getElementById('cntSi').textContent = si;
+    document.getElementById('cntNo').textContent = no;
+
+    const pSi = total > 0 ? Math.round(si/total*100) : 0;
+    const pNo = total > 0 ? Math.round(no/total*100) : 0;
+    document.getElementById('pctSi').textContent = total > 0 ? pSi + '% del total' : '—';
+    document.getElementById('pctNo').textContent = total > 0 ? pNo + '% del total' : '—';
+
+    // Donut
+    const C = 2 * Math.PI * 50;
+    if (total === 0) {
+      document.getElementById('pieSi').style.strokeDasharray = '0 ' + C;
+      document.getElementById('pieNo').style.strokeDasharray = '0 ' + C;
+    } else {
+      const aSi = si/total*C, aNo = no/total*C;
+      document.getElementById('pieSi').style.strokeDasharray = aSi + ' ' + (C-aSi);
+      document.getElementById('pieSi').style.strokeDashoffset = '0';
+      document.getElementById('pieNo').style.strokeDasharray  = aNo + ' ' + (C-aNo);
+      document.getElementById('pieNo').style.strokeDashoffset = (-aSi).toString();
+    }
+    document.getElementById('pieTotal').textContent = total;
+    document.getElementById('leySi').textContent = si + ' dias (' + pSi + '%)';
+    document.getElementById('leyNo').textContent  = no + ' dias (' + pNo + '%)';
+
+    // Racha
+    const racha = calcRacha(todosRows);
+    document.getElementById('leyRacha').textContent = racha.dias > 0
+      ? racha.dias + ' dia' + (racha.dias>1?'s':'') + (racha.tipo ? ' con mate' : ' sin mate')
+      : '—';
+
+    // Promedio puntaje
+    const puntajes = todosRows.filter(r => r.puntaje !== null).map(r => r.puntaje);
+    if (puntajes.length > 0) {
+      const prom = (puntajes.reduce((a,b)=>a+b,0)/puntajes.length).toFixed(1);
+      document.getElementById('promRow').style.display = 'flex';
+      document.getElementById('promNum').textContent = prom + '/10';
+      document.getElementById('promStars').innerHTML = '';
+      const filled = Math.round(parseFloat(prom));
+      for (let i = 0; i < 10; i++) {
+        const s = document.createElement('span');
+        s.className = 'prom-star';
+        s.textContent = i < filled ? '★' : '☆';
+        s.style.color = i < filled ? '#f39c12' : 'rgba(255,255,255,0.15)';
+        document.getElementById('promStars').appendChild(s);
+      }
+    } else {
+      document.getElementById('promRow').style.display = 'none';
+    }
+
+    // Estado hoy
+    const hoyRow = rows.find(r => r.fecha === hoy);
+    const yaHoy  = hoyRow !== undefined;
+
+    document.getElementById('botonesAccion').style.display  = yaHoy ? 'none' : 'grid';
+    document.getElementById('botonesAccion').style.pointerEvents = '';
+    document.getElementById('yaRegistrado').style.display   = yaHoy ? 'flex' : 'none';
+
+    if (yaHoy) {
+      document.getElementById('estadoHoy').textContent = hoyRow.trajo ? 'Trajiste el mate' : 'No trajiste el mate';
+    }
+
+    // Panel puntaje — solo si YA registró que trajo
+    const tenamosPuntaje = yaHoy && hoyRow.puntaje !== null;
+    document.getElementById('puntajeCard').style.display = (yaHoy && hoyRow.trajo) ? '' : 'none';
+
+    if (yaHoy && hoyRow.trajo) {
+      if (tenamosPuntaje) {
+        document.getElementById('puntajeHoyInfo').style.display = '';
+        document.getElementById('puntajeHoyVal').textContent    = hoyRow.puntaje + '/10';
+        document.getElementById('btnPuntaje').style.display     = 'none';
+        document.getElementById('estrellasContainer').style.display = 'none';
+        document.getElementById('puntajeDisplay').style.display     = 'none';
+        document.querySelector('.puntaje-pregunta').style.display   = 'none';
+      } else {
+        document.getElementById('puntajeHoyInfo').style.display = 'none';
+        document.getElementById('btnPuntaje').style.display     = '';
+        document.getElementById('estrellasContainer').style.display = '';
+        document.getElementById('puntajeDisplay').style.display     = '';
+        document.querySelector('.puntaje-pregunta').style.display   = '';
+      }
+    }
+
+    // Historial (ultimos 7 dias)
+    const lista = document.getElementById('histLista');
+    if (rows.length === 0) {
+      lista.innerHTML = '<div class="empty-state"><span class="ei">🧉</span>Aun no hay registros.</div>';
+      return;
+    }
+
+    lista.innerHTML = rows.map(r => {
+      const uname = r.usuarios ? r.usuarios.username : '?';
+      const pTag  = r.puntaje !== null ? '<span class="hist-puntaje">★ ' + r.puntaje + '/10</span>' : '';
+      const uTag  = '<span class="hist-user">' + uname + '</span>';
+      return '<div class="hist-item ' + (r.trajo ? 'hist-trajo' : 'hist-no') + '">'
+        + '<span class="hist-fecha">' + formatFecha(r.fecha) + (r.fecha===hoy?' <b style="color:var(--am)">HOY</b>':'') + '</span>'
+        + '<div class="hist-right">' + pTag + uTag
+        + '<span class="hist-estado">' + (r.trajo ? 'Si' : 'No') + '</span>'
+        + '</div></div>';
+    }).join('');
+  }
+
+  function calcRacha(rows) {
+    if (rows.length === 0) return { dias: 0, tipo: null };
+    const sorted = [...rows].sort((a,b) => b.fecha.localeCompare(a.fecha));
+    const primero = sorted[0].trajo;
+    let count = 1;
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i].trajo === primero) count++;
+      else break;
+    }
+    return { dias: count, tipo: primero };
+  }
+
+  // ── TOAST ─────────────────────────────────────────────────
+  let toastTimer;
+  function toast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className   = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = 'toast'; }, 3000);
+  }
+
+  // ── SEED ──────────────────────────────────────────────────
+  async function seedSiNecesario(userId) {
+    const rows = await sb('registros?select=fecha&limit=1');
+    if (rows && rows.length > 0) return;
+
+    const patron = [false, true, false, false, true, false, true, false, false, true];
+    for (let i = 1; i <= 10; i++) {
+      const key = fechaOffset(i);
+      try {
+        await sb('registros', {
+          method: 'POST',
+          prefer: 'resolution=merge-duplicates,return=minimal',
+          body: JSON.stringify({ fecha: key, user_id: userId, trajo: patron[i-1], puntaje: null })
+        });
+      } catch(e) {}
+    }
+  }
+
+  // ── INIT ──────────────────────────────────────────────────
+  (function init() {
+    const saved = sessionStorage.getItem('mateUser');
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      showApp();
+    }
+
+    // Enter en inputs
+    ['loginUser','loginPass'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+    });
+    ['regUser','regPass','regPass2'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => { if(e.key==='Enter') doRegister(); });
+    });
+  })();
+</script>
+</body>
+</html>
